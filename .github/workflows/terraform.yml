@@ -1,59 +1,50 @@
-name: Terraform deployment
+name: Foundry environments
 
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      environment:
-        description: Target environment
-        type: choice
-        options: [dev, test, prod]
-        required: true
-      action:
-        description: Terraform action
-        type: choice
-        options: [plan, apply]
-        required: true
 
 permissions:
   contents: read
   id-token: write
 
-concurrency:
-  group: terraform-${{ inputs.environment }}
-  cancel-in-progress: false
-
 jobs:
-  deploy:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
-    env:
-      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      ARM_USE_OIDC: "true"
-      ARM_USE_AZUREAD: "true"
-      TF_IN_AUTOMATION: "true"
-      STATE_RESOURCE_GROUP: ${{ vars.STATE_RESOURCE_GROUP }}
-      STATE_STORAGE_ACCOUNT: ${{ vars.STATE_STORAGE_ACCOUNT }}
-      STATE_CONTAINER: ${{ vars.STATE_CONTAINER }}
-      TARGET_ENVIRONMENT: ${{ inputs.environment }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: 1.12.2
-      - name: Initialize state
-        run: >-
-          terraform init -input=false
-          -backend-config="resource_group_name=$STATE_RESOURCE_GROUP"
-          -backend-config="storage_account_name=$STATE_STORAGE_ACCOUNT"
-          -backend-config="container_name=$STATE_CONTAINER"
-          -backend-config="key=terraform.tfstate"
-      - name: Require migrated state
-        run: terraform state list | grep -Fx 'module.foundry.azapi_resource.ai_service[0]'
-      - name: Plan
-        run: terraform plan -input=false -var-file="environments/$TARGET_ENVIRONMENT.tfvars" -out=tfplan
-      - name: Apply
-        if: inputs.action == 'apply'
-        run: terraform apply -input=false tfplan
+  plan:
+    name: Plan ${{ matrix.environment }}
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [dev, test, prod]
+    uses: ./.github/workflows/terraform-stage.yml
+    with:
+      environment: ${{ matrix.environment }}
+      action: plan
+
+  dev:
+    name: Deploy dev
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    uses: ./.github/workflows/terraform-stage.yml
+    with:
+      environment: dev
+      action: apply
+
+  test:
+    name: Deploy test
+    needs: dev
+    uses: ./.github/workflows/terraform-stage.yml
+    with:
+      environment: test
+      action: apply
+
+  prod:
+    name: Deploy prod
+    needs: test
+    uses: ./.github/workflows/terraform-stage.yml
+    with:
+      environment: prod
+      action: apply

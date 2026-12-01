@@ -22,26 +22,42 @@ directory, using separate `dev`, `test` and `prod` workspaces. Preserve and
 secure that directory: it contains the only current Terraform state.
 
 Subscription policy disables public access to the state storage account.
-GitHub-hosted runners cannot access the backend. Before enabling workflows,
-arrange approved private connectivity, change `runs-on` to a suitable runner,
-and migrate each workspace's state to its corresponding container. Do not initialize
-an empty remote state and apply against the existing resources. The workflow
-checks that the account is present in state before planning or applying.
+GitHub-hosted runners cannot access the backend. Arrange approved private
+connectivity, change `runs-on` in `.github/workflows/terraform-stage.yml` to a
+suitable runner, and migrate each workspace's state to its corresponding
+container. Until then, workflow runs fail during initialization. Do not
+initialize an empty remote state and apply against the existing resources. The
+workflow checks that the account is present in state before planning or applying.
 
 ## GitHub deployment
 
-Once private backend connectivity and state migration are complete, run the
-**Terraform deployment** workflow from `main`, selecting an environment and
-either `plan` or `apply`. An apply uses the plan created in the same run.
-GitHub environment protection rules must be configured separately for approval
-and to prevent self-review; the workflow alone does not enforce promotion or
-approval. Do not treat the `prod` label as a production-ready security design.
+Open a pull request from a feature branch in this repository to `main`. Every
+new pull request commit starts a Terraform plan for dev, test and prod in
+parallel. Fork pull requests are excluded because they cannot safely access the
+Azure identities and state.
+
+After a merge to `main`, the workflow plans and applies dev, then test, then
+prod. Each stage waits for the preceding stage to succeed and applies its own
+fresh plan. There is no separate production approval. A manual run on `main`
+also deploys all three stages. Do not treat the `prod` label as a
+production-ready security design.
 
 Each GitHub environment requires `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and
 `AZURE_SUBSCRIPTION_ID` secrets, and `STATE_RESOURCE_GROUP`,
 `STATE_STORAGE_ACCOUNT` and `STATE_CONTAINER` variables. OIDC avoids
-long-lived client secrets. The Azure identity needs Contributor on its resource
-group and Storage Blob Data Contributor on its own state container.
+long-lived client secrets. The `dev`, `test` and `prod` deployment identities
+need Contributor on their respective resource groups and Storage Blob Data
+Contributor on their own state containers. Separate `plan-dev`, `plan-test` and
+`plan-prod` identities need Reader on their respective resource groups and
+Storage Blob Data Reader on their own state containers.
+
+PR plans run without Terraform state locking because their identities cannot
+write to state. GitHub serializes plan and deployment jobs per environment in
+this repository, but cannot serialize external Terraform runs. A PR plan can
+therefore become stale; the deployment always creates a fresh locked plan.
+Anyone able to modify and run an internal PR workflow can read the corresponding
+state and resource metadata. Do not grant repository write access to untrusted
+contributors.
 
 For local use before migration, authenticate to the intended subscription, set
 `ARM_SUBSCRIPTION_ID` and `ARM_TENANT_ID`, and use the preserved
