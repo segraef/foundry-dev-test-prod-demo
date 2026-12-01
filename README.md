@@ -23,8 +23,8 @@ secure that directory: it contains the only current Terraform state.
 
 Subscription policy disables public access to the state storage account.
 GitHub-hosted runners cannot access the backend. Before enabling workflows,
-arrange approved private connectivity and a suitable runner, then migrate
-each workspace's state to its corresponding container. Do not initialize
+arrange approved private connectivity, change `runs-on` to a suitable runner,
+and migrate each workspace's state to its corresponding container. Do not initialize
 an empty remote state and apply against the existing resources. The workflow
 checks that the account is present in state before planning or applying.
 
