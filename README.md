@@ -19,7 +19,8 @@ account, project and model deployment.
 
 The workflow uses separate Azure identities and state for each environment.
 Pull request plans use read-only identities and do not lock state, so they can
-become stale. Each deployment creates a fresh, locked plan.
+become stale. Each deployment creates a fresh, locked plan and skips
+`terraform apply` if the plan has no changes.
 
 ## Try it yourself
 
