@@ -52,8 +52,9 @@ Contributor on their own state containers. Separate `plan-dev`, `plan-test` and
 Storage Blob Data Reader on their own state containers.
 
 PR plans run without Terraform state locking because their identities cannot
-write to state. GitHub serializes plan and deployment jobs per environment in
-this repository, but cannot serialize external Terraform runs. A PR plan can
+write to state. GitHub queues up to 100 pending plan and deployment jobs per
+environment in this repository, but cannot serialize external Terraform runs.
+A PR plan can
 therefore become stale; the deployment always creates a fresh locked plan.
 Anyone able to modify and run an internal PR workflow can read the corresponding
 state and resource metadata. Do not grant repository write access to untrusted
