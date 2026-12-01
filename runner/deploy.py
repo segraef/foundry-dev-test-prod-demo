@@ -13,10 +13,16 @@ parser.add_argument("--environment", required=True)
 parser.add_argument("--app-id", required=True)
 parser.add_argument("--installation-id", required=True)
 parser.add_argument("--private-key", required=True, type=Path)
+parser.add_argument("--repository", required=True, help="GitHub repository in owner/name form.")
+parser.add_argument("--location", required=True, help="Azure region of the Container Apps environment.")
 args = parser.parse_args()
 
 root = Path(__file__).resolve().parent
-repository = "segraef/foundry-dev-test-prod-demo"
+parts = args.repository.split("/")
+if len(parts) != 2 or not all(parts):
+    parser.error("--repository must be in owner/name form")
+owner, repository_name = parts
+repository = args.repository
 resource_group_id = (
     f"/subscriptions/{args.subscription}/resourceGroups/{args.resource_group}"
 )
@@ -27,7 +33,7 @@ environment_id = (
 job_id = resource_group_id + "/providers/Microsoft.App/jobs/caj-p2p-runner"
 app_key = args.private_key.read_text(encoding="utf-8")
 configuration = {
-    "location": "australiaeast",
+    "location": args.location,
     "properties": {
         "environmentId": environment_id,
         "workloadProfileName": "Consumption",
@@ -48,11 +54,10 @@ configuration = {
                             "name": "github-runner",
                             "type": "github-runner",
                             "metadata": {
-                                "owner": "segraef",
+                                "owner": owner,
                                 "runnerScope": "repo",
-                                "repos": "foundry-dev-test-prod-demo",
+                                "repos": repository_name,
                                 "labels": "aca-linux",
-                                "noDefaultLabels": "true",
                                 "enableEtags": "true",
                                 "targetWorkflowQueueLength": "1",
                                 "applicationID": args.app_id,

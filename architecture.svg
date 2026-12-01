@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" role="img" aria-labelledby="title description">
+  <title id="title">Foundry dev, test and prod demo</title>
+  <desc id="description">GitHub Actions runs Terraform on an ephemeral Azure Container Apps runner. The runner accesses separate state containers through a private endpoint and deploys a Foundry account and project in each environment.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#72809a"/>
+    </marker>
+  </defs>
+  <rect width="920" height="420" rx="20" fill="#f5f7fb"/>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <rect x="28" y="52" width="216" height="130" rx="14" fill="#18263c"/>
+    <text x="48" y="83" fill="#9eb7db" font-size="12" font-weight="700" letter-spacing="1">GITHUB</text>
+    <text x="48" y="113" fill="#fff" font-size="19" font-weight="700">Pull request</text>
+    <text x="48" y="137" fill="#c6d3e6" font-size="14">Plan all environments</text>
+    <text x="48" y="162" fill="#c6d3e6" font-size="14">Merge to deploy</text>
+
+    <path d="M244 117 H298" fill="none" stroke="#72809a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="302" y="52" width="242" height="130" rx="14" fill="#e4edfc" stroke="#9bb9e7"/>
+    <text x="322" y="83" fill="#416ca3" font-size="12" font-weight="700" letter-spacing="1">AZURE CONTAINER APPS</text>
+    <text x="322" y="113" fill="#172f52" font-size="19" font-weight="700">Ephemeral runner</text>
+    <text x="322" y="140" fill="#416080" font-size="14">Terraform + GitHub OIDC</text>
+
+    <path d="M544 117 H594" fill="none" stroke="#72809a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="608" y="35" fill="#50637c" font-size="12" font-weight="700" letter-spacing="1">AZURE RESOURCE GROUPS</text>
+    <g>
+      <rect x="600" y="52" width="290" height="76" rx="12" fill="#fff" stroke="#cbd6e5"/>
+      <rect x="600" y="142" width="290" height="76" rx="12" fill="#fff" stroke="#cbd6e5"/>
+      <rect x="600" y="232" width="290" height="76" rx="12" fill="#fff" stroke="#cbd6e5"/>
+      <text x="620" y="82" fill="#183452" font-size="17" font-weight="700">DEV</text>
+      <text x="620" y="106" fill="#50637c" font-size="14">Foundry account + project + model</text>
+      <text x="620" y="172" fill="#183452" font-size="17" font-weight="700">TEST</text>
+      <text x="620" y="196" fill="#50637c" font-size="14">Foundry account + project + model</text>
+      <text x="620" y="262" fill="#183452" font-size="17" font-weight="700">PROD</text>
+      <text x="620" y="286" fill="#50637c" font-size="14">Foundry account + project + model</text>
+    </g>
+    <path d="M423 182 V251" fill="none" stroke="#72809a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="302" y="257" width="242" height="105" rx="14" fill="#eef5ef" stroke="#afcdb4"/>
+    <text x="322" y="286" fill="#4d7957" font-size="12" font-weight="700" letter-spacing="1">PRIVATE ENDPOINT</text>
+    <text x="322" y="313" fill="#244932" font-size="18" font-weight="700">Terraform state</text>
+    <text x="322" y="337" fill="#4a7154" font-size="14">Separate dev / test / prod</text>
+    <text x="28" y="393" fill="#65748a" font-size="13">PR: plan all three  |  main: deploy dev → test → prod</text>
+  </g>
+</svg>

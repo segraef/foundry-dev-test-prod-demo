@@ -4,3 +4,7 @@
 *.tfstate.*
 *.tfplan
 crash.log
+*.pem
+*.key
+.env
+.env.*

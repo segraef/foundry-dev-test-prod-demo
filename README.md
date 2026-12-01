@@ -1,11 +1,14 @@
 # Path to Production for Agents: Episode 6
 
-This repository supports **Rebuilding Production from Code**, Episode 6 of
-[Path to Production for Agents](https://www.youtube.com/playlist?list=PLL0pPEqWIIfo).
+**Rebuilding Production from Code** is Episode 6 of the
+[Path to Production for Agents masterclass](https://www.youtube.com/playlist?list=PLL0pPEqWIIfo),
+in partnership with the AI Landing Zones (AILZ) and Azure Verified Modules (AVM) teams.
 
 The demo uses Terraform and an Azure Verified Module to deploy Microsoft Foundry
 to three resource groups: dev, test and prod. Each environment has a Foundry
 account, project and GPT-4.1 deployment.
+
+![GitHub Actions runs Terraform on an ephemeral Azure Container Apps runner, with private state and separate dev, test and prod Foundry resources.](architecture.svg)
 
 ## Workflow
 
@@ -18,18 +21,8 @@ The workflow uses separate Azure identities and state for each environment.
 Pull request plans use read-only identities and do not lock state, so they can
 become stale. Each deployment creates a fresh, locked plan.
 
-## Current status
+## Try it yourself
 
-The three environments are deployed. Their state is currently stored locally in
-the ignored `.local-deployment/` directory on the deploying machine. Keep this
-directory safe; it is not included in the repository.
-
-GitHub workflows cannot yet access the state account because subscription
-policy disables its public endpoint. To run them, arrange approved private
-connectivity and a suitable runner, update the runner in
-`.github/workflows/terraform-stage.yml`, and migrate each local state to its
-matching container. Do not apply against empty state.
-
-This is a demo, not a production security baseline. Foundry endpoints are
-public, local authentication is disabled, and model usage incurs charges.
-Terraform does not manage the pre-created resource groups or state storage.
+See [setup](SETUP.md) to use your own Azure subscription and GitHub repository.
+Foundry endpoints are public; Terraform state is private. Azure resources and
+model usage incur charges. This is a demo, not a production security baseline.
