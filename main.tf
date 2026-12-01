@@ -6,6 +6,7 @@ locals {
   resource_group_id   = "${data.azapi_client_config.current.subscription_resource_id}/resourceGroups/${local.resource_group_name}"
   tags = {
     environment = var.environment
+    masterclass = "episode-6"
     purpose     = "p2p-masterclass-demo"
   }
 }
