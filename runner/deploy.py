@@ -100,7 +100,10 @@ configuration = {
                         "@sha256:6d0b2d80d80f143f77dcb676e50920100bbb547e39e883454d57f45ab8c31300"
                     ),
                     "command": ["bash", "-c", (root / "start.sh").read_text()],
-                    "env": [{"name": "GITHUB_REPOSITORY", "value": repository}],
+                    "env": [
+                        {"name": "GITHUB_REPOSITORY", "value": repository},
+                        {"name": "ACTIONS_RUNNER_PRINT_LOG_TO_STDOUT", "value": "0"},
+                    ],
                     "resources": {"cpu": 1, "memory": "2Gi"},
                     "volumeMounts": [
                         {"volumeName": "registration", "mountPath": "/registration"}
@@ -143,5 +146,4 @@ try:
     with urllib.request.urlopen(request, timeout=120) as response:
         print(f"Runner job deployment accepted: HTTP {response.status}")
 except urllib.error.HTTPError as error:
-    message = error.read().decode().replace(app_key, "[redacted]")
-    raise SystemExit(f"Runner job deployment failed: HTTP {error.code}: {message}")
+    raise SystemExit(f"Runner job deployment failed: HTTP {error.code}")
