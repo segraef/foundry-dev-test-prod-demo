@@ -6,9 +6,9 @@ in partnership with the AI Landing Zones (AILZ) and Azure Verified Modules (AVM)
 
 The demo uses Terraform and an Azure Verified Module to deploy Microsoft Foundry
 to three resource groups: dev, test and prod. Each environment has a Foundry
-account, project and GPT-4.1 deployment.
+account, project and model deployment.
 
-![GitHub Actions runs Terraform on an ephemeral Azure Container Apps runner, with private state and separate dev, test and prod Foundry resources.](architecture.svg)
+![After a pull request merges, Foundry changes deploy to dev, then test, then prod.](architecture.svg)
 
 ## Workflow
 
@@ -19,7 +19,8 @@ account, project and GPT-4.1 deployment.
 
 The workflow uses separate Azure identities and state for each environment.
 Pull request plans use read-only identities and do not lock state, so they can
-become stale. Each deployment creates a fresh, locked plan.
+become stale. Each deployment creates a fresh, locked plan and skips
+`terraform apply` if the plan has no changes.
 
 ## Try it yourself
 
