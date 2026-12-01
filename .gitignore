@@ -1,0 +1,6 @@
+.terraform/
+.local-deployment/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
