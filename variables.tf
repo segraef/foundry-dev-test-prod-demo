@@ -15,5 +15,5 @@ variable "location" {
 
 variable "model_capacity" {
   type        = number
-  description = "GPT-4.1 GlobalStandard capacity in thousands of tokens per minute."
+  description = "GlobalStandard capacity per model deployment in thousands of tokens per minute."
 }
