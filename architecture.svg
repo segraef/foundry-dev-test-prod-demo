@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" role="img" aria-labelledby="title description">
   <title id="title">Foundry dev, test and prod demo</title>
-  <desc id="description">GitHub Actions runs Terraform on an ephemeral Azure Container Apps runner. The runner accesses separate state containers through a private endpoint and deploys a Foundry account and project in each environment.</desc>
+  <desc id="description">After a GitHub pull request merges, Foundry changes deploy to dev, then test, then prod. Azure Container Apps and Terraform state behind a private endpoint support the workflow.</desc>
   <defs>
     <symbol id="github-icon" viewBox="0 0 98 96">
 <g clip-path="url(#clip0_730_27136)">
@@ -16,47 +16,50 @@
     <symbol id="foundry-icon" viewBox="0 0 18 18"><defs><linearGradient id="uuid-5a7bd7fa-6937-44bd-a5ba-e23eddbb6d35" x1="10.91" y1="13.66" x2="13.62" y2="13.66" gradientTransform="translate(0 20) scale(1 -1)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#302ec9" /><stop offset=".12" stop-color="#151698" /><stop offset=".25" stop-color="#0a0b7e" /><stop offset=".43" stop-color="#090c7f" /><stop offset=".51" stop-color="#141698" /><stop offset=".61" stop-color="#282ac4" /><stop offset=".77" stop-color="#8e8ff4" /><stop offset=".85" stop-color="#a7a6f7" /><stop offset=".91" stop-color="#cacafb" /><stop offset="1" stop-color="#fff" /></linearGradient><linearGradient id="uuid-a9b2ac78-bff0-475d-89df-2c97f2122f93" x1="12.26" y1="8.32" x2="12.26" y2="18.23" gradientTransform="translate(0 20) scale(1 -1)" gradientUnits="userSpaceOnUse"><stop offset=".02" stop-color="#201ba6" /><stop offset=".64" stop-color="#2d29c7" /><stop offset="1" stop-color="#201ba6" /></linearGradient><linearGradient id="uuid-03b3b70c-1c8d-4b3f-9935-d9da2b20de2f" x1="14.19" y1="8.27" x2="14.19" y2="14.47" gradientTransform="translate(0 20) scale(1 -1)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3530c3" /><stop offset=".5" stop-color="#6d71d1" /><stop offset=".97" stop-color="#c0bff5" /><stop offset="1" stop-color="#e3e4ff" /></linearGradient><linearGradient id="uuid-cabc8ec9-3293-44b8-a33b-70823f583b30" x1="6.51" y1="3" x2="6.51" y2="19.15" gradientTransform="translate(0 20) scale(1 -1)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#302ec9" /><stop offset=".45" stop-color="#302ec9" /><stop offset=".95" stop-color="#cacafb" /><stop offset="1" stop-color="#7f7eaf" /></linearGradient></defs><path d="M11.96,11.68s.07-.1.07-.24v-3.87c0-.85.66-1.76,1.59-2.03-.06-.19-.64-2.11-.81-2.65-.17-.56-.67-1.9-1.29-1.9,0,0,0,0-.01,0h0s-.09.05-.13.13c-.32.58-.46,3.02-.46,4.84v2.26c.27.97.91,3.22.96,3.35,0,0,.05.1.09.1h0Z" fill="url(#uuid-5a7bd7fa-6937-44bd-a5ba-e23eddbb6d35)" /><path d="M11.96,11.68s.07-.1.07-.24v-3.87c0-.85.66-1.76,1.59-2.03-.06-.19-.64-2.11-.81-2.65-.17-.56-.67-1.9-1.29-1.9,0,0,0,0-.01,0h0s-.09.05-.13.13c-.32.58-.46,3.02-.46,4.84v2.26c.27.97.91,3.22.96,3.35,0,0,.05.1.09.1h0Z" fill="url(#uuid-a9b2ac78-bff0-475d-89df-2c97f2122f93)" /><path d="M16.01,5.46h-1.81c-1.21,0-2.17,1.09-2.17,2.11v3.87c0,.14-.04.24-.07.24s-.09-.1-.09-.1c0,0,.07.21.17.21h1.98c.62,0,2.48-.61,2.48-2.52v-3.25c0-.41-.24-.55-.49-.55Z" fill="url(#uuid-03b3b70c-1c8d-4b3f-9935-d9da2b20de2f)" /><path d="M2.34,17h5.38c2.35,0,3.2-2.03,3.2-3.81v-7.23c0-2.08.19-4.97.61-4.97h-3.23c-.77,0-1.43.82-2.18,2.48-.75,1.66-4.36,11.87-4.52,12.36-.26.79-.02,1.16.74,1.16Z" fill="url(#uuid-cabc8ec9-3293-44b8-a33b-70823f583b30)" /></symbol>
     <symbol id="storage-icon" viewBox="0 0 18 18"><defs><linearGradient id="ad4c4f96-09aa-4f91-ba10-5cb8ad530f74" x1="9" y1="15.83" x2="9" y2="5.79" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b3b3b3" /><stop offset="0.26" stop-color="#c1c1c1" /><stop offset="1" stop-color="#e6e6e6" /></linearGradient></defs><title>Icon-storage-86</title><path d="M.5,5.79h17a0,0,0,0,1,0,0v9.48a.57.57,0,0,1-.57.57H1.07a.57.57,0,0,1-.57-.57V5.79A0,0,0,0,1,.5,5.79Z" fill="url(#ad4c4f96-09aa-4f91-ba10-5cb8ad530f74)" /><path d="M1.07,2.17H16.93a.57.57,0,0,1,.57.57V5.79a0,0,0,0,1,0,0H.5a0,0,0,0,1,0,0V2.73A.57.57,0,0,1,1.07,2.17Z" fill="#37c2b1" /><path d="M2.81,6.89H15.18a.27.27,0,0,1,.26.27v1.4a.27.27,0,0,1-.26.27H2.81a.27.27,0,0,1-.26-.27V7.16A.27.27,0,0,1,2.81,6.89Z" fill="#fff" /><path d="M2.82,9.68H15.19a.27.27,0,0,1,.26.27v1.41a.27.27,0,0,1-.26.27H2.82a.27.27,0,0,1-.26-.27V10A.27.27,0,0,1,2.82,9.68Z" fill="#37c2b1" /><path d="M2.82,12.5H15.19a.27.27,0,0,1,.26.27v1.41a.27.27,0,0,1-.26.27H2.82a.27.27,0,0,1-.26-.27V12.77A.27.27,0,0,1,2.82,12.5Z" fill="#258277" /></symbol>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-      <path d="M0 0 L8 4 L0 8 Z" fill="#72809a"/>
+      <path d="M0 0 L8 4 L0 8 Z" fill="#416ca3"/>
     </marker>
   </defs>
-  <rect width="920" height="420" rx="20" fill="#f5f7fb"/>
+  <rect width="920" height="320" rx="20" fill="#f5f7fb"/>
   <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
-    <rect x="28" y="52" width="216" height="130" rx="14" fill="#18263c"/>
-    <use href="#github-icon" x="48" y="64" width="22" height="22"/>
-    <text x="80" y="83" fill="#9eb7db" font-size="12" font-weight="700" letter-spacing="1">GITHUB</text>
-    <text x="48" y="113" fill="#fff" font-size="19" font-weight="700">Pull request</text>
-    <text x="48" y="137" fill="#c6d3e6" font-size="14">Plan all environments</text>
-    <text x="48" y="162" fill="#c6d3e6" font-size="14">Merge to deploy</text>
+    <rect x="28" y="72" width="188" height="120" rx="14" fill="#18263c"/>
+    <use href="#github-icon" x="48" y="92" width="22" height="22"/>
+    <text x="80" y="108" fill="#9eb7db" font-size="12" font-weight="700" letter-spacing="1">GITHUB</text>
+    <text x="48" y="144" fill="#fff" font-size="23" font-weight="700">Pull request</text>
+    <text x="48" y="167" fill="#c6d3e6" font-size="13">Merge to deploy</text>
 
-    <path d="M244 117 H298" fill="none" stroke="#72809a" stroke-width="2" marker-end="url(#arrow)"/>
-    <rect x="302" y="52" width="242" height="130" rx="14" fill="#e4edfc" stroke="#9bb9e7"/>
-    <use href="#container-apps-icon" x="322" y="64" width="22" height="22"/>
-    <text x="353" y="82" fill="#416ca3" font-size="11" font-weight="700" letter-spacing=".6">AZURE CONTAINER APPS</text>
-    <text x="322" y="113" fill="#172f52" font-size="19" font-weight="700">Ephemeral runner</text>
-    <text x="322" y="140" fill="#416080" font-size="14">Terraform + GitHub OIDC</text>
-
-    <path d="M544 117 H594" fill="none" stroke="#72809a" stroke-width="2" marker-end="url(#arrow)"/>
-    <text x="608" y="35" fill="#50637c" font-size="12" font-weight="700" letter-spacing="1">AZURE RESOURCE GROUPS</text>
-    <g>
-      <rect x="600" y="52" width="290" height="76" rx="12" fill="#fff" stroke="#cbd6e5"/>
-      <rect x="600" y="142" width="290" height="76" rx="12" fill="#fff" stroke="#cbd6e5"/>
-      <rect x="600" y="232" width="290" height="76" rx="12" fill="#fff" stroke="#cbd6e5"/>
-      <use href="#foundry-icon" x="618" y="72" width="30" height="30"/>
-      <use href="#foundry-icon" x="618" y="162" width="30" height="30"/>
-      <use href="#foundry-icon" x="618" y="252" width="30" height="30"/>
-      <text x="660" y="82" fill="#183452" font-size="17" font-weight="700">DEV</text>
-      <text x="660" y="106" fill="#50637c" font-size="12">Foundry account + project + model</text>
-      <text x="660" y="172" fill="#183452" font-size="17" font-weight="700">TEST</text>
-      <text x="660" y="196" fill="#50637c" font-size="12">Foundry account + project + model</text>
-      <text x="660" y="262" fill="#183452" font-size="17" font-weight="700">PROD</text>
-      <text x="660" y="286" fill="#50637c" font-size="12">Foundry account + project + model</text>
+    <g fill="none" stroke="#416ca3" stroke-width="2.5">
+      <path d="M222 132 H248" marker-end="url(#arrow)"/>
+      <path d="M446 132 H472" marker-end="url(#arrow)"/>
+      <path d="M670 132 H696" marker-end="url(#arrow)"/>
     </g>
-    <path d="M423 182 V251" fill="none" stroke="#72809a" stroke-width="2" marker-end="url(#arrow)"/>
-    <rect x="302" y="257" width="242" height="105" rx="14" fill="#eef5ef" stroke="#afcdb4"/>
-    <use href="#storage-icon" x="322" y="269" width="22" height="22"/>
-    <text x="354" y="286" fill="#4d7957" font-size="11" font-weight="700" letter-spacing=".6">PRIVATE ENDPOINT</text>
-    <text x="322" y="313" fill="#244932" font-size="18" font-weight="700">Terraform state</text>
-    <text x="322" y="337" fill="#4a7154" font-size="14">Separate dev / test / prod</text>
-    <text x="28" y="393" fill="#65748a" font-size="13">PR: plan all three  |  main: deploy dev → test → prod</text>
+    <text x="256" y="54" fill="#50637c" font-size="12" font-weight="700" letter-spacing="1">AZURE RESOURCE GROUPS</text>
+    <g>
+      <rect x="256" y="72" width="184" height="120" rx="14" fill="#fff" stroke="#9bb9e7"/>
+      <rect x="480" y="72" width="184" height="120" rx="14" fill="#fff" stroke="#9bb9e7"/>
+      <rect x="704" y="72" width="184" height="120" rx="14" fill="#fff" stroke="#9bb9e7"/>
+      <use href="#foundry-icon" x="272" y="99" width="28" height="28"/>
+      <use href="#foundry-icon" x="496" y="99" width="28" height="28"/>
+      <use href="#foundry-icon" x="720" y="99" width="28" height="28"/>
+      <text x="310" y="120" fill="#183452" font-size="21" font-weight="700">DEV</text>
+      <text x="534" y="120" fill="#183452" font-size="21" font-weight="700">TEST</text>
+      <text x="758" y="120" fill="#183452" font-size="21" font-weight="700">PROD</text>
+      <g fill="#50637c" font-size="12">
+        <text x="272" y="151">Foundry account<tspan x="272" dy="17">Project + models</tspan></text>
+        <text x="496" y="151">Foundry account<tspan x="496" dy="17">Project + models</tspan></text>
+        <text x="720" y="151">Foundry account<tspan x="720" dy="17">Project + models</tspan></text>
+      </g>
+    </g>
+
+    <g>
+      <text x="256" y="231" fill="#596b82" font-size="11" font-weight="700" letter-spacing="1">SUPPORTING INFRASTRUCTURE</text>
+      <path d="M474 266 H500" fill="none" stroke="#9da9b9" stroke-dasharray="3 3"/>
+      <rect x="256" y="244" width="218" height="44" rx="9" fill="#eef2f7" stroke="#d7dfe9"/>
+      <use href="#container-apps-icon" x="270" y="257" width="18" height="18"/>
+      <text x="298" y="270" fill="#50637c" font-size="13">Azure Container Apps</text>
+      <rect x="500" y="244" width="218" height="44" rx="9" fill="#eef2f7" stroke="#d7dfe9"/>
+      <use href="#storage-icon" x="514" y="257" width="18" height="18"/>
+      <text x="542" y="263" fill="#50637c" font-size="13">Terraform state</text>
+      <text x="542" y="278" fill="#596b82" font-size="11">Private endpoint</text>
+    </g>
   </g>
 </svg>

@@ -62,8 +62,16 @@ jobs:
         if: inputs.action == 'plan'
         run: terraform plan -input=false -lock=false -var-file="environments/$TARGET_ENVIRONMENT.tfvars"
       - name: Plan deployment
+        id: deployment-plan
         if: inputs.action == 'apply'
-        run: terraform plan -input=false -var-file="environments/$TARGET_ENVIRONMENT.tfvars" -out=tfplan
+        run: |
+          status=0
+          terraform plan -input=false -detailed-exitcode -var-file="environments/$TARGET_ENVIRONMENT.tfvars" -out=tfplan || status=$?
+          case "$status" in
+            0) echo "has_changes=false" >> "$GITHUB_OUTPUT" ;;
+            2) echo "has_changes=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
       - name: Apply deployment
-        if: inputs.action == 'apply'
+        if: inputs.action == 'apply' && steps.deployment-plan.outputs.has_changes == 'true'
         run: terraform apply -input=false tfplan
