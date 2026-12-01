@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   terraform:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, aca-linux]
     environment: ${{ inputs.action == 'plan' && format('plan-{0}', inputs.environment) || inputs.environment }}
     concurrency:
       group: terraform-${{ inputs.environment }}
