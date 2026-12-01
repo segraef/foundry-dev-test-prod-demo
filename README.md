@@ -6,9 +6,10 @@ in partnership with the AI Landing Zones (AILZ) and Azure Verified Modules (AVM)
 
 The demo uses Terraform and an Azure Verified Module to deploy Microsoft Foundry
 to three resource groups: dev, test and prod. Each environment has a Foundry
-account, project and GPT-4.1 deployment.
+account, project and deployments for GPT-4.1 (`chat`) and GPT-5.6 Sol
+(`gpt-5-6-sol`).
 
-![GitHub Actions runs Terraform on an ephemeral Azure Container Apps runner, with private state and separate dev, test and prod Foundry resources.](architecture.svg)
+![After a pull request merges, Foundry changes deploy to dev, then test, then prod.](architecture.svg)
 
 ## Workflow
 

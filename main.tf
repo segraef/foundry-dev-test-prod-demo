@@ -44,6 +44,18 @@ module "foundry" {
         capacity = var.model_capacity
       }
     }
+    gpt-5-6-sol = {
+      name = "gpt-5-6-sol"
+      model = {
+        format  = "OpenAI"
+        name    = "gpt-5.6-sol"
+        version = "2026-07-09"
+      }
+      scale = {
+        type     = "GlobalStandard"
+        capacity = var.model_capacity
+      }
+    }
   }
 }
 
