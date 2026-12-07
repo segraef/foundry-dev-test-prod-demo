@@ -9,6 +9,9 @@ on:
       action:
         type: string
         required: true
+      terraform_changes:
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -16,7 +19,8 @@ permissions:
 
 jobs:
   terraform:
-    runs-on: [self-hosted, aca-linux]
+    if: inputs.action != 'plan' || inputs.terraform_changes != 'false'
+    runs-on: ${{ fromJSON(inputs.action == 'plan' && inputs.terraform_changes != 'true' && '["ubuntu-latest"]' || '["self-hosted","aca-linux"]') }}
     environment: ${{ inputs.action == 'plan' && format('plan-{0}', inputs.environment) || inputs.environment }}
     concurrency:
       group: terraform-${{ inputs.environment }}
@@ -35,6 +39,11 @@ jobs:
       ALLOW_NEW_DEPLOYMENT: ${{ vars.ALLOW_NEW_DEPLOYMENT }}
       TARGET_ENVIRONMENT: ${{ inputs.environment }}
     steps:
+      - name: Require change detection result
+        if: inputs.action == 'plan' && inputs.terraform_changes != 'true'
+        run: |
+          echo "::error::Could not determine whether the pull request changes Terraform."
+          exit 1
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
         with:
