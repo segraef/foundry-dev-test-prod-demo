@@ -5,9 +5,9 @@ private keys, Terraform state or plan files.
 
 ## Azure
 
-1. Select an Azure region with GPT-4.1 GlobalStandard capacity. Update the three
-   files in `environments/` if needed. Capacity is measured in thousands of
-   tokens per minute.
+1. Select an Azure region with GlobalStandard quota for GPT-4.1 and GPT-5.6 Sol.
+   Update the three files in `environments/` if needed. Capacity is measured
+   in thousands of tokens per minute per model deployment.
 2. Create resource groups named `rg-p2p-foundry-dev`, `rg-p2p-foundry-test` and
    `rg-p2p-foundry-prod` in that region. The module does not create them.
 3. Create a state storage account and private blob containers named `dev`, `test`
