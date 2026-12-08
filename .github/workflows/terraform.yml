@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       rebuild_prod:
-        description: Allow rebuilding the demo Prod account if it is missing from state
+        description: Allow Prod rebuild
         type: boolean
         default: false
 
