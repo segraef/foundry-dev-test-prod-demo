@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 365" role="img" aria-labelledby="title description">
   <title id="title">Foundry dev, test and prod demo</title>
-  <desc id="description">After a GitHub pull request merges, Foundry changes deploy to dev, then test, then prod. Azure Container Apps and Terraform state behind a private endpoint support the workflow.</desc>
+  <desc id="description">After a GitHub pull request merges, Terraform plans Dev, Test, and Prod in parallel. For plans with changes, Dev and Prod need approval before apply; Test applies automatically.</desc>
   <defs>
     <symbol id="github-icon" viewBox="0 0 98 96">
 <g clip-path="url(#clip0_730_27136)">
@@ -19,38 +19,55 @@
       <path d="M0 0 L8 4 L0 8 Z" fill="#416ca3"/>
     </marker>
   </defs>
-  <rect width="920" height="320" rx="20" fill="#f5f7fb"/>
+  <rect width="920" height="365" rx="20" fill="#f5f7fb"/>
   <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
-    <rect x="28" y="72" width="188" height="120" rx="14" fill="#18263c"/>
-    <use href="#github-icon" x="48" y="92" width="22" height="22"/>
-    <text x="80" y="108" fill="#9eb7db" font-size="12" font-weight="700" letter-spacing="1">GITHUB</text>
-    <text x="48" y="144" fill="#fff" font-size="23" font-weight="700">Pull request</text>
-    <text x="48" y="167" fill="#c6d3e6" font-size="13">Merge to deploy</text>
+    <rect x="28" y="90" width="188" height="120" rx="14" fill="#18263c"/>
+    <use href="#github-icon" x="48" y="110" width="22" height="22"/>
+    <text x="80" y="126" fill="#9eb7db" font-size="12" font-weight="700" letter-spacing="1">GITHUB</text>
+    <text x="48" y="162" fill="#fff" font-size="23" font-weight="700">Pull request</text>
+    <text x="48" y="185" fill="#c6d3e6" font-size="13">Merge to deploy</text>
 
     <g fill="none" stroke="#416ca3" stroke-width="2.5">
-      <path d="M222 132 H248" marker-end="url(#arrow)"/>
-      <path d="M446 132 H472" marker-end="url(#arrow)"/>
-      <path d="M670 132 H696" marker-end="url(#arrow)"/>
+      <path d="M222 150 H251 M251 81 V219"/>
+      <path d="M251 81 H283" marker-end="url(#arrow)"/>
+      <path d="M251 150 H283" marker-end="url(#arrow)"/>
+      <path d="M251 219 H283" marker-end="url(#arrow)"/>
+      <path d="M520 81 H564" marker-end="url(#arrow)"/>
+      <path d="M520 150 H564" marker-end="url(#arrow)"/>
+      <path d="M520 219 H564" marker-end="url(#arrow)"/>
     </g>
-    <text x="256" y="54" fill="#50637c" font-size="12" font-weight="700" letter-spacing="1">AZURE RESOURCE GROUPS</text>
+    <g fill="#50637c" font-size="12" font-weight="700" letter-spacing="1">
+      <text x="292" y="38">TERRAFORM PLAN</text>
+      <text x="572" y="38">TERRAFORM APPLY (IF CHANGED)</text>
+    </g>
     <g>
-      <rect x="256" y="72" width="184" height="120" rx="14" fill="#fff" stroke="#9bb9e7"/>
-      <rect x="480" y="72" width="184" height="120" rx="14" fill="#fff" stroke="#9bb9e7"/>
-      <rect x="704" y="72" width="184" height="120" rx="14" fill="#fff" stroke="#9bb9e7"/>
-      <use href="#foundry-icon" x="272" y="99" width="28" height="28"/>
-      <use href="#foundry-icon" x="496" y="99" width="28" height="28"/>
-      <use href="#foundry-icon" x="720" y="99" width="28" height="28"/>
-      <text x="310" y="120" fill="#183452" font-size="21" font-weight="700">DEV</text>
-      <text x="534" y="120" fill="#183452" font-size="21" font-weight="700">TEST</text>
-      <text x="758" y="120" fill="#183452" font-size="21" font-weight="700">PROD</text>
-      <g fill="#50637c" font-size="12">
-        <text x="272" y="151">Foundry account<tspan x="272" dy="17">Project + models</tspan></text>
-        <text x="496" y="151">Foundry account<tspan x="496" dy="17">Project + models</tspan></text>
-        <text x="720" y="151">Foundry account<tspan x="720" dy="17">Project + models</tspan></text>
+      <g fill="#fff" stroke="#9bb9e7">
+        <rect x="292" y="55" width="220" height="52" rx="10"/>
+        <rect x="292" y="124" width="220" height="52" rx="10"/>
+        <rect x="292" y="193" width="220" height="52" rx="10"/>
+        <rect x="572" y="55" width="316" height="52" rx="10"/>
+        <rect x="572" y="124" width="316" height="52" rx="10"/>
+        <rect x="572" y="193" width="316" height="52" rx="10"/>
+      </g>
+      <g fill="#183452" font-size="17" font-weight="700">
+        <text x="310" y="87">Plan Dev</text>
+        <text x="310" y="156">Plan Test</text>
+        <text x="310" y="225">Plan Prod</text>
+        <text x="622" y="87">Apply Dev</text>
+        <text x="622" y="156">Apply Test</text>
+        <text x="622" y="225">Apply Prod</text>
+      </g>
+      <use href="#foundry-icon" x="588" y="69" width="24" height="24"/>
+      <use href="#foundry-icon" x="588" y="138" width="24" height="24"/>
+      <use href="#foundry-icon" x="588" y="207" width="24" height="24"/>
+      <g fill="#50637c" font-size="13" text-anchor="end">
+        <text x="870" y="86">Approval required</text>
+        <text x="870" y="155">Automatic</text>
+        <text x="870" y="224">Approval required</text>
       </g>
     </g>
 
-    <g>
+    <g transform="translate(36 45)">
       <text x="256" y="231" fill="#596b82" font-size="11" font-weight="700" letter-spacing="1">SUPPORTING INFRASTRUCTURE</text>
       <path d="M474 266 H500" fill="none" stroke="#9da9b9" stroke-dasharray="3 3"/>
       <rect x="256" y="244" width="218" height="44" rx="9" fill="#eef2f7" stroke="#d7dfe9"/>
