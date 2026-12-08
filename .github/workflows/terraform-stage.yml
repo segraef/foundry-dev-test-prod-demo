@@ -9,6 +9,9 @@ on:
       action:
         type: string
         required: true
+      rebuild_prod:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,6 +36,7 @@ jobs:
       STATE_STORAGE_ACCOUNT: ${{ vars.STATE_STORAGE_ACCOUNT }}
       STATE_CONTAINER: ${{ vars.STATE_CONTAINER }}
       ALLOW_NEW_DEPLOYMENT: ${{ vars.ALLOW_NEW_DEPLOYMENT }}
+      REBUILD_PROD: ${{ inputs.action == 'apply' && inputs.environment == 'prod' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.rebuild_prod }}
       TARGET_ENVIRONMENT: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v7
@@ -52,10 +56,12 @@ jobs:
           terraform state list > "$RUNNER_TEMP/state-resources"
           if grep -Fx 'module.foundry.azapi_resource.ai_service[0]' "$RUNNER_TEMP/state-resources"; then
             echo "Existing Foundry state found."
+          elif [ "$REBUILD_PROD" = "true" ] && [ "$STATE_CONTAINER" = "prod" ]; then
+            echo "::warning::Explicit demo Prod rebuild allowed. Terraform will reconcile the existing Prod state without removing state entries."
           elif [ ! -s "$RUNNER_TEMP/state-resources" ] && [ "$ALLOW_NEW_DEPLOYMENT" = "true" ]; then
             echo "Empty state explicitly permitted for a new deployment."
           else
-            echo "::error::Foundry state is missing. Migrate existing state or set ALLOW_NEW_DEPLOYMENT=true for a new deployment."
+            echo "::error::Foundry account is missing from state. Restore or import an existing account, set ALLOW_NEW_DEPLOYMENT=true for first-time setup, or use the documented manual Prod rebuild for a deleted demo account."
             exit 1
           fi
       - name: Plan pull request

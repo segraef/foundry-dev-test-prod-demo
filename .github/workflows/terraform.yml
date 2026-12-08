@@ -7,6 +7,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      rebuild_prod:
+        description: Allow rebuilding the demo Prod account if it is missing from state
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,3 +57,4 @@ jobs:
     with:
       environment: prod
       action: apply
+      rebuild_prod: ${{ github.event_name == 'workflow_dispatch' && inputs.rebuild_prod }}

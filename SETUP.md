@@ -42,8 +42,24 @@ Set environment variables `STATE_RESOURCE_GROUP`, `STATE_STORAGE_ACCOUNT` and
 For a **new deployment only**, after checking that no existing Foundry resources
 need to be imported, set `ALLOW_NEW_DEPLOYMENT` to `true` in all six
 environments. Remove it after the first successful deployment. For existing
-resources, migrate or import their state instead; never apply against empty
-state.
+resources, migrate or import their state instead.
+
+### Rebuild the demo Prod account after deletion
+
+Keep the Prod resource group and the private Terraform state storage. If Azure
+still lists the account under **Manage deleted resources**, recover it there
+to keep the account, or purge it there only if you intend to permanently
+discard it and demonstrate a rebuild. The workflow does not purge accounts.
+See [Recover or purge Foundry resources](https://learn.microsoft.com/azure/ai-services/recover-purge-resources).
+
+If you recovered the account but Terraform no longer tracks it, import the
+account and any recovered child resources before running a normal deployment.
+If the account was purged or the retention period expired, start a **new**
+**Foundry environments** run on `main` with **rebuild_prod** selected. Do not
+rerun the old workflow attempt. Dev and test still run first, and prod still
+requires approval. Only that manual run is allowed to rebuild an account
+missing from the `prod` state container. Terraform creates the account, project,
+and model deployments from code; it does not restore purged data.
 
 ## Runner
 
