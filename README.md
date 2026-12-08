@@ -12,11 +12,17 @@ account, project and model deployment.
 
 ## Workflow
 
-1. Open a pull request from a feature branch to `main`. Each commit starts a
-   Terraform plan for dev, test and prod. Fork pull requests are excluded.
+1. Open a pull request from a feature branch to `main`. Terraform and workflow
+   changes run plans for dev, test and prod. Docs-only changes skip all three
+   plans without blocking the required checks. Fork pull requests are excluded.
 2. Merge the pull request. Dev and test deploy automatically in order.
-   After test succeeds, an authorized reviewer selects **Review deployments**
-   in the Actions run to approve prod before its Terraform plan starts.
+   After test succeeds, the workflow runs a read-only Prod plan. If it has
+   changes, review that plan in the Actions run, then select **Review deployments**
+   to approve Prod. If the plan changes after approval, start a new workflow run.
+
+Automatic deployments run only when a push to `main` changes Terraform
+configuration, variable files, or the provider lock file. You can still run the
+workflow manually from `main`.
 
 The workflow uses separate Azure identities and state for each environment.
 Pull request plans use read-only identities and do not lock state, so they can

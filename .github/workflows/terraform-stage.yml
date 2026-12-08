@@ -12,6 +12,17 @@ on:
       rebuild_prod:
         type: boolean
         default: false
+      terraform_changes:
+        type: string
+        required: false
+      reviewed_plan_digest:
+        type: string
+        required: false
+    outputs:
+      has_changes:
+        value: ${{ jobs.terraform.outputs.has_changes }}
+      plan_digest:
+        value: ${{ jobs.terraform.outputs.plan_digest }}
 
 permissions:
   contents: read
@@ -19,8 +30,12 @@ permissions:
 
 jobs:
   terraform:
-    runs-on: [self-hosted, aca-linux]
-    environment: ${{ inputs.action == 'plan' && format('plan-{0}', inputs.environment) || inputs.environment }}
+    if: inputs.action != 'plan' || inputs.terraform_changes != 'false'
+    runs-on: ${{ fromJSON(inputs.action == 'plan' && inputs.terraform_changes != 'true' && '["ubuntu-latest"]' || '["self-hosted","aca-linux"]') }}
+    environment: ${{ inputs.action == 'apply' && inputs.environment || format('plan-{0}', inputs.environment) }}
+    outputs:
+      has_changes: ${{ steps.deployment-plan.outputs.has_changes }}
+      plan_digest: ${{ steps.deployment-plan.outputs.plan_digest }}
     concurrency:
       group: terraform-${{ inputs.environment }}
       queue: max
@@ -36,9 +51,14 @@ jobs:
       STATE_STORAGE_ACCOUNT: ${{ vars.STATE_STORAGE_ACCOUNT }}
       STATE_CONTAINER: ${{ vars.STATE_CONTAINER }}
       ALLOW_NEW_DEPLOYMENT: ${{ vars.ALLOW_NEW_DEPLOYMENT }}
-      REBUILD_PROD: ${{ inputs.action == 'apply' && inputs.environment == 'prod' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.rebuild_prod }}
+      REBUILD_PROD: ${{ inputs.action != 'plan' && inputs.environment == 'prod' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.rebuild_prod }}
       TARGET_ENVIRONMENT: ${{ inputs.environment }}
     steps:
+      - name: Require change detection result
+        if: inputs.action == 'plan' && inputs.terraform_changes != 'true'
+        run: |
+          echo "::error::Could not determine whether the pull request changes Terraform."
+          exit 1
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
         with:
@@ -52,12 +72,16 @@ jobs:
           -backend-config="container_name=$STATE_CONTAINER"
           -backend-config="key=terraform.tfstate"
       - name: Verify state
+        env:
+          READ_ONLY_PROD_PR: ${{ inputs.action == 'plan' && inputs.environment == 'prod' }}
         run: |
           terraform state list > "$RUNNER_TEMP/state-resources"
           if grep -Fx 'module.foundry.azapi_resource.ai_service[0]' "$RUNNER_TEMP/state-resources"; then
             echo "Existing Foundry state found."
           elif [ "$REBUILD_PROD" = "true" ] && [ "$STATE_CONTAINER" = "prod" ]; then
             echo "::warning::Explicit demo Prod rebuild allowed. Terraform will reconcile the existing Prod state without removing state entries."
+          elif [ "$READ_ONLY_PROD_PR" = "true" ] && [ "$STATE_CONTAINER" = "prod" ]; then
+            echo "::warning::Prod account is missing from state. This PR can preview changes, but deployment requires the manual Prod rebuild option."
           elif [ ! -s "$RUNNER_TEMP/state-resources" ] && [ "$ALLOW_NEW_DEPLOYMENT" = "true" ]; then
             echo "Empty state explicitly permitted for a new deployment."
           else
@@ -69,15 +93,40 @@ jobs:
         run: terraform plan -input=false -lock=false -var-file="environments/$TARGET_ENVIRONMENT.tfvars"
       - name: Plan deployment
         id: deployment-plan
-        if: inputs.action == 'apply'
+        if: inputs.action == 'preview' || inputs.action == 'apply'
+        shell: bash
+        env:
+          PLAN_ACTION: ${{ inputs.action }}
         run: |
+          lock_args=()
+          if [ "$PLAN_ACTION" = "preview" ]; then
+            lock_args=(-lock=false)
+          fi
           status=0
-          terraform plan -input=false -detailed-exitcode -var-file="environments/$TARGET_ENVIRONMENT.tfvars" -out=tfplan || status=$?
+          terraform plan -input=false -detailed-exitcode "${lock_args[@]}" -var-file="environments/$TARGET_ENVIRONMENT.tfvars" -out=tfplan || status=$?
           case "$status" in
             0) echo "has_changes=false" >> "$GITHUB_OUTPUT" ;;
-            2) echo "has_changes=true" >> "$GITHUB_OUTPUT" ;;
+            2)
+              echo "has_changes=true" >> "$GITHUB_OUTPUT"
+              if [ "$TARGET_ENVIRONMENT" = "prod" ]; then
+                digest=$(terraform show -json tfplan |
+                  jq -cS '{resource_changes, output_changes, resource_drift, deferred_changes, action_invocations}' |
+                  sha256sum)
+                echo "plan_digest=${digest%% *}" >> "$GITHUB_OUTPUT"
+              fi
+              ;;
             *) exit "$status" ;;
           esac
+      - name: Verify approved Prod plan
+        if: inputs.action == 'apply' && inputs.environment == 'prod'
+        env:
+          REVIEWED_DIGEST: ${{ inputs.reviewed_plan_digest }}
+          CURRENT_DIGEST: ${{ steps.deployment-plan.outputs.plan_digest }}
+        run: |
+          if [ -z "$REVIEWED_DIGEST" ] || [ "$CURRENT_DIGEST" != "$REVIEWED_DIGEST" ]; then
+            echo "::error::The Prod plan no longer matches the reviewed plan. Start a new workflow run to review and approve the new plan."
+            exit 1
+          fi
       - name: Apply deployment
         if: inputs.action == 'apply' && steps.deployment-plan.outputs.has_changes == 'true'
         run: terraform apply -input=false tfplan
