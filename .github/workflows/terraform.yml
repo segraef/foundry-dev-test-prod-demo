@@ -56,7 +56,12 @@ jobs:
   plan:
     name: Plan ${{ matrix.environment }}
     needs: changes
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    if: >-
+      ${{
+        !cancelled() &&
+        ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+         github.ref == 'refs/heads/main')
+      }}
     strategy:
       fail-fast: false
       matrix:
@@ -65,67 +70,26 @@ jobs:
     secrets: inherit
     with:
       environment: ${{ matrix.environment }}
-      action: plan
+      action: ${{ github.event_name == 'pull_request' && 'plan' || 'preview' }}
       terraform_changes: ${{ needs.changes.outputs.terraform }}
-
-  dev-plan:
-    name: Plan dev deployment
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
-    uses: ./.github/workflows/terraform-stage.yml
-    secrets: inherit
-    with:
-      environment: dev
-      action: preview
-
-  dev:
-    name: Apply dev
-    needs: dev-plan
-    if: needs.dev-plan.outputs.has_changes == 'true'
-    uses: ./.github/workflows/terraform-stage.yml
-    secrets: inherit
-    with:
-      environment: dev
-      action: apply
-      reviewed_plan_digest: ${{ needs.dev-plan.outputs.plan_digest }}
-
-  test-plan:
-    name: Plan test deployment
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
-    uses: ./.github/workflows/terraform-stage.yml
-    secrets: inherit
-    with:
-      environment: test
-      action: preview
-
-  test:
-    name: Apply test
-    needs: test-plan
-    if: needs.test-plan.outputs.has_changes == 'true'
-    uses: ./.github/workflows/terraform-stage.yml
-    secrets: inherit
-    with:
-      environment: test
-      action: apply
-      reviewed_plan_digest: ${{ needs.test-plan.outputs.plan_digest }}
-
-  prod-plan:
-    name: Plan prod deployment
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
-    uses: ./.github/workflows/terraform-stage.yml
-    secrets: inherit
-    with:
-      environment: prod
-      action: preview
       rebuild_prod: ${{ github.event_name == 'workflow_dispatch' && inputs.rebuild_prod }}
 
-  prod:
-    name: Apply prod
-    needs: prod-plan
-    if: needs.prod-plan.outputs.has_changes == 'true'
+  apply:
+    name: Apply ${{ matrix.environment }}
+    needs: plan
+    if: >-
+      ${{
+        !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+        (needs.plan.outputs.dev_digest != '' || needs.plan.outputs.test_digest != '' || needs.plan.outputs.prod_digest != '')
+      }}
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [dev, test, prod]
     uses: ./.github/workflows/terraform-stage.yml
     secrets: inherit
     with:
-      environment: prod
+      environment: ${{ matrix.environment }}
       action: apply
       rebuild_prod: ${{ github.event_name == 'workflow_dispatch' && inputs.rebuild_prod }}
-      reviewed_plan_digest: ${{ needs.prod-plan.outputs.plan_digest }}
+      reviewed_plan_digest: ${{ needs.plan.outputs[format('{0}_digest', matrix.environment)] }}

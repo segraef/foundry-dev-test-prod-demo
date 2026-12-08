@@ -12,11 +12,13 @@ account, project and model deployment.
 
 ## Workflow
 
+The same **Foundry environments** workflow runs for pull requests and deployments.
+
 1. Open a pull request from a feature branch to `main`. Terraform and workflow
    changes run plans for dev, test and prod. Docs-only changes skip all three
    plans without blocking the required checks. Fork pull requests are excluded.
 2. Merge the pull request. Dev, Test, and Prod run read-only deployment plans
-   in parallel. If a plan has changes, its apply job can proceed independently:
+   in parallel. After all plans finish, applies with changes run independently:
    Test applies automatically, while Dev and Prod wait for **Review deployments**
    in the Actions run. A no-change plan skips apply and approval.
 

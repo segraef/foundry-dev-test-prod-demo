@@ -91,7 +91,8 @@ key if exposed. Terraform uses separate OIDC identities, not this key.
 
 Open a pull request from a branch in your repository to run all three plans.
 After reviewing the plans, merge to `main` to run three parallel deployment
-previews. Review any Dev and Prod changes and approve the corresponding applies.
+previews. Once all plans finish, review any Dev and Prod changes and approve
+the corresponding applies.
 Test applies without approval. Each apply creates a fresh locked plan and
 applies only if it matches the preview. A no-change preview skips approval and
 apply. Fork pull requests do not run plans.
