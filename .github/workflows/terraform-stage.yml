@@ -19,10 +19,13 @@ on:
         type: string
         required: false
     outputs:
-      has_changes:
-        value: ${{ jobs.terraform.outputs.has_changes }}
-      plan_digest:
-        value: ${{ jobs.terraform.outputs.plan_digest }}
+      # Each matrix member publishes one distinct non-empty output.
+      dev_digest:
+        value: ${{ jobs.terraform.outputs.dev_digest }}
+      test_digest:
+        value: ${{ jobs.terraform.outputs.test_digest }}
+      prod_digest:
+        value: ${{ jobs.terraform.outputs.prod_digest }}
 
 permissions:
   contents: read
@@ -30,12 +33,13 @@ permissions:
 
 jobs:
   terraform:
-    if: inputs.action != 'plan' || inputs.terraform_changes != 'false'
+    if: (inputs.action != 'plan' || inputs.terraform_changes != 'false') && (inputs.action != 'apply' || inputs.reviewed_plan_digest != '')
     runs-on: ${{ fromJSON(inputs.action == 'plan' && inputs.terraform_changes != 'true' && '["ubuntu-latest"]' || '["self-hosted","aca-linux"]') }}
     environment: ${{ inputs.action == 'apply' && inputs.environment || format('plan-{0}', inputs.environment) }}
     outputs:
-      has_changes: ${{ steps.deployment-plan.outputs.has_changes }}
-      plan_digest: ${{ steps.deployment-plan.outputs.plan_digest }}
+      dev_digest: ${{ inputs.environment == 'dev' && steps.deployment-plan.outputs.plan_digest || '' }}
+      test_digest: ${{ inputs.environment == 'test' && steps.deployment-plan.outputs.plan_digest || '' }}
+      prod_digest: ${{ inputs.environment == 'prod' && steps.deployment-plan.outputs.plan_digest || '' }}
     concurrency:
       group: terraform-${{ inputs.environment }}
       queue: max
@@ -105,9 +109,8 @@ jobs:
           status=0
           terraform plan -input=false -detailed-exitcode "${lock_args[@]}" -var-file="environments/$TARGET_ENVIRONMENT.tfvars" -out=tfplan || status=$?
           case "$status" in
-            0) echo "has_changes=false" >> "$GITHUB_OUTPUT" ;;
+            0) ;;
             2)
-              echo "has_changes=true" >> "$GITHUB_OUTPUT"
               digest=$(terraform show -json tfplan |
                 jq -cS '{resource_changes, output_changes, resource_drift, deferred_changes, action_invocations}' |
                 sha256sum)
@@ -126,5 +129,5 @@ jobs:
             exit 1
           fi
       - name: Apply deployment
-        if: inputs.action == 'apply' && steps.deployment-plan.outputs.has_changes == 'true'
+        if: inputs.action == 'apply'
         run: terraform apply -input=false tfplan

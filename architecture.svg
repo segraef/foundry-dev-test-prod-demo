@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 365" role="img" aria-labelledby="title description">
   <title id="title">Foundry dev, test and prod demo</title>
-  <desc id="description">After a GitHub pull request merges, Terraform plans Dev, Test, and Prod in parallel. For plans with changes, Dev and Prod need approval before apply; Test applies automatically.</desc>
+  <desc id="description">After a GitHub pull request merges, Terraform plans Dev, Test, and Prod in parallel. Once all plans finish, Dev and Prod changes need approval before apply; Test changes apply automatically.</desc>
   <defs>
     <symbol id="github-icon" viewBox="0 0 98 96">
 <g clip-path="url(#clip0_730_27136)">
