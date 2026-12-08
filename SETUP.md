@@ -56,7 +56,7 @@ See [Recover or purge Foundry resources](https://learn.microsoft.com/azure/ai-se
 If you recovered the account but Terraform no longer tracks it, import the
 account and any recovered child resources before running a normal deployment.
 If the account was purged or the retention period expired, start a **new**
-**Foundry environments** run on `main` with **rebuild_prod** selected. Do not
+**Foundry environments** run on `main` with **Allow Prod rebuild** selected. Do not
 rerun the old workflow attempt. Dev, Test, and Prod plan in parallel. Review
 the Prod plan, then approve its apply. Only that manual run can rebuild an account
 missing from the `prod` state container. Terraform creates the account, project,
