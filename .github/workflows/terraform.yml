@@ -13,6 +13,11 @@ on:
       - '**/*.tfvars.json'
       - '.terraform.lock.hcl'
   workflow_dispatch:
+    inputs:
+      rebuild_prod:
+        description: Allow rebuilding the demo Prod account if it is missing from state
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -81,11 +86,24 @@ jobs:
       environment: test
       action: apply
 
-  prod:
-    name: Deploy prod
+  prod-plan:
+    name: Plan prod deployment
     needs: test
     uses: ./.github/workflows/terraform-stage.yml
     secrets: inherit
     with:
       environment: prod
+      action: preview
+      rebuild_prod: ${{ github.event_name == 'workflow_dispatch' && inputs.rebuild_prod }}
+
+  prod:
+    name: Deploy prod
+    needs: prod-plan
+    if: needs.prod-plan.outputs.has_changes == 'true'
+    uses: ./.github/workflows/terraform-stage.yml
+    secrets: inherit
+    with:
+      environment: prod
       action: apply
+      rebuild_prod: ${{ github.event_name == 'workflow_dispatch' && inputs.rebuild_prod }}
+      reviewed_plan_digest: ${{ needs.prod-plan.outputs.plan_digest }}
