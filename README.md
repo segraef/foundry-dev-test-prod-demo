@@ -8,26 +8,26 @@ The demo uses Terraform and an Azure Verified Module to deploy Microsoft Foundry
 to three resource groups: dev, test and prod. Each environment has a Foundry
 account, project and model deployment.
 
-![After a pull request merges, Foundry changes deploy to dev, then test, then prod.](architecture.svg)
+![After a pull request merges, Dev, Test, and Prod plan in parallel. Dev and Prod require apply approval; Test applies automatically.](architecture.svg)
 
 ## Workflow
 
 1. Open a pull request from a feature branch to `main`. Terraform and workflow
    changes run plans for dev, test and prod. Docs-only changes skip all three
    plans without blocking the required checks. Fork pull requests are excluded.
-2. Merge the pull request. Dev and test deploy automatically in order.
-   After test succeeds, the workflow runs a read-only Prod plan. If it has
-   changes, review that plan in the Actions run, then select **Review deployments**
-   to approve Prod. If the plan changes after approval, start a new workflow run.
+2. Merge the pull request. Dev, Test, and Prod run read-only deployment plans
+   in parallel. If a plan has changes, its apply job can proceed independently:
+   Test applies automatically, while Dev and Prod wait for **Review deployments**
+   in the Actions run. A no-change plan skips apply and approval.
 
 Automatic deployments run only when a push to `main` changes Terraform
 configuration, variable files, or the provider lock file. You can still run the
 workflow manually from `main`.
 
 The workflow uses separate Azure identities and state for each environment.
-Pull request plans use read-only identities and do not lock state, so they can
-become stale. Each deployment creates a fresh, locked plan and skips
-`terraform apply` if the plan has no changes.
+Pull request plans and deployment previews use read-only identities and do not
+lock state. Each apply job creates a fresh, locked plan and fails without
+applying if it differs from the preview. Start a new workflow run if that happens.
 
 ## Try it yourself
 

@@ -21,10 +21,10 @@ private keys, Terraform state or plan files.
 
 Create GitHub environments `dev`, `test`, `prod`, `plan-dev`, `plan-test` and
 `plan-prod`. Restrict the three deployment environments to `main`.
-In **Settings > Environments > prod**, enable **Required reviewers** and add
-the people who can approve production deployments. Leave `plan-prod` without
-required reviewers so pull request plans and the Prod deployment preview run
-automatically.
+In **Settings > Environments**, enable **Required reviewers** for `dev` and
+`prod`. Disable administrator bypass for `prod` so approval cannot be
+skipped. Leave `test` and all three `plan-*` environments without required
+reviewers so planning and Test apply can run automatically.
 
 For each environment, configure these GitHub environment secrets:
 `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. These are
@@ -57,8 +57,8 @@ If you recovered the account but Terraform no longer tracks it, import the
 account and any recovered child resources before running a normal deployment.
 If the account was purged or the retention period expired, start a **new**
 **Foundry environments** run on `main` with **rebuild_prod** selected. Do not
-rerun the old workflow attempt. Dev and test still run first. Review the Prod
-plan, then approve the deployment. Only that manual run is allowed to rebuild an account
+rerun the old workflow attempt. Dev, Test, and Prod plan in parallel. Review
+the Prod plan, then approve its apply. Only that manual run can rebuild an account
 missing from the `prod` state container. Terraform creates the account, project,
 and model deployments from code; it does not restore purged data.
 
@@ -90,8 +90,8 @@ registration init container. Restrict Azure access to the job and rotate the
 key if exposed. Terraform uses separate OIDC identities, not this key.
 
 Open a pull request from a branch in your repository to run all three plans.
-After reviewing the plans, merge to `main` to deploy dev and test in order.
-After test succeeds, review the read-only Prod plan in the Actions run. If
-there are changes, approve Prod. After approval, the workflow creates a fresh
-locked plan and applies it only if it matches the reviewed changes. A no-change
-preview skips approval and apply. Fork pull requests do not run plans.
+After reviewing the plans, merge to `main` to run three parallel deployment
+previews. Review any Dev and Prod changes and approve the corresponding applies.
+Test applies without approval. Each apply creates a fresh locked plan and
+applies only if it matches the preview. A no-change preview skips approval and
+apply. Fork pull requests do not run plans.
