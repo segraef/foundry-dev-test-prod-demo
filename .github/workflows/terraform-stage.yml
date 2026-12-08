@@ -108,23 +108,21 @@ jobs:
             0) echo "has_changes=false" >> "$GITHUB_OUTPUT" ;;
             2)
               echo "has_changes=true" >> "$GITHUB_OUTPUT"
-              if [ "$TARGET_ENVIRONMENT" = "prod" ]; then
-                digest=$(terraform show -json tfplan |
-                  jq -cS '{resource_changes, output_changes, resource_drift, deferred_changes, action_invocations}' |
-                  sha256sum)
-                echo "plan_digest=${digest%% *}" >> "$GITHUB_OUTPUT"
-              fi
+              digest=$(terraform show -json tfplan |
+                jq -cS '{resource_changes, output_changes, resource_drift, deferred_changes, action_invocations}' |
+                sha256sum)
+              echo "plan_digest=${digest%% *}" >> "$GITHUB_OUTPUT"
               ;;
             *) exit "$status" ;;
           esac
-      - name: Verify approved Prod plan
-        if: inputs.action == 'apply' && inputs.environment == 'prod'
+      - name: Verify deployment plan matches preview
+        if: inputs.action == 'apply'
         env:
           REVIEWED_DIGEST: ${{ inputs.reviewed_plan_digest }}
           CURRENT_DIGEST: ${{ steps.deployment-plan.outputs.plan_digest }}
         run: |
           if [ -z "$REVIEWED_DIGEST" ] || [ "$CURRENT_DIGEST" != "$REVIEWED_DIGEST" ]; then
-            echo "::error::The Prod plan no longer matches the reviewed plan. Start a new workflow run to review and approve the new plan."
+            echo "::error::The deployment plan no longer matches the preview. Start a new workflow run to plan the current changes."
             exit 1
           fi
       - name: Apply deployment
