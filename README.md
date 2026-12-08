@@ -12,6 +12,8 @@ account, project and model deployment.
 
 ## Workflow
 
+The same **Foundry environments** workflow runs for pull requests and deployments.
+
 1. Open a pull request from a feature branch to `main`. Terraform and workflow
    changes run plans for dev, test and prod. Docs-only changes skip all three
    plans without blocking the required checks. Fork pull requests are excluded.

@@ -1,6 +1,9 @@
 name: Foundry environments
 
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
     paths:
@@ -21,9 +24,44 @@ permissions:
   id-token: write
 
 jobs:
+  changes:
+    name: Detect Terraform changes
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      terraform: ${{ steps.diff.outputs.terraform }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check pull request diff
+        id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          git diff --quiet --no-renames "$BASE_SHA...$HEAD_SHA" -- \
+            '*.tf' '*.tf.json' '*.tfvars' '*.tfvars.json' '.terraform.lock.hcl' \
+            '.github/workflows/terraform.yml' '.github/workflows/terraform-stage.yml' || status=$?
+          case "$status" in
+            0) echo "terraform=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "terraform=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+
   plan:
     name: Plan ${{ matrix.environment }}
-    if: github.ref == 'refs/heads/main'
+    needs: changes
+    if: >-
+      ${{
+        !cancelled() &&
+        ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+         github.ref == 'refs/heads/main')
+      }}
     strategy:
       fail-fast: false
       matrix:
@@ -32,13 +70,18 @@ jobs:
     secrets: inherit
     with:
       environment: ${{ matrix.environment }}
-      action: preview
+      action: ${{ github.event_name == 'pull_request' && 'plan' || 'preview' }}
+      terraform_changes: ${{ needs.changes.outputs.terraform }}
       rebuild_prod: ${{ github.event_name == 'workflow_dispatch' && inputs.rebuild_prod }}
 
   apply:
     name: Apply ${{ matrix.environment }}
     needs: plan
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.plan.outputs.dev_digest != '' || needs.plan.outputs.test_digest != '' || needs.plan.outputs.prod_digest != '') }}
+    if: >-
+      ${{
+        !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+        (needs.plan.outputs.dev_digest != '' || needs.plan.outputs.test_digest != '' || needs.plan.outputs.prod_digest != '')
+      }}
     strategy:
       fail-fast: false
       matrix:
