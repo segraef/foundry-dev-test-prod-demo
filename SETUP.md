@@ -21,6 +21,9 @@ private keys, Terraform state or plan files.
 
 Create GitHub environments `dev`, `test`, `prod`, `plan-dev`, `plan-test` and
 `plan-prod`. Restrict the three deployment environments to `main`.
+In **Settings > Environments > prod**, enable **Required reviewers** and add
+the people who can approve production deployments. Leave `plan-prod` without
+required reviewers so pull request plans run automatically.
 
 For each environment, configure these GitHub environment secrets:
 `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. These are
@@ -70,5 +73,6 @@ registration init container. Restrict Azure access to the job and rotate the
 key if exposed. Terraform uses separate OIDC identities, not this key.
 
 Open a pull request from a branch in your repository to run all three plans.
-After reviewing the plans, merge to `main` to deploy dev, test and prod in
-order. Fork pull requests do not run plans.
+After reviewing the plans, merge to `main` to deploy dev and test in order.
+After test succeeds, approve prod in the Actions run. Fork pull requests do
+not run plans.

@@ -14,8 +14,9 @@ account, project and model deployment.
 
 1. Open a pull request from a feature branch to `main`. Each commit starts a
    Terraform plan for dev, test and prod. Fork pull requests are excluded.
-2. Merge the pull request. The workflow deploys dev, then test, then prod.
-   There is no separate production approval.
+2. Merge the pull request. Dev and test deploy automatically in order.
+   After test succeeds, an authorized reviewer selects **Review deployments**
+   in the Actions run to approve prod before its Terraform plan starts.
 
 The workflow uses separate Azure identities and state for each environment.
 Pull request plans use read-only identities and do not lock state, so they can
